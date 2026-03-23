@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Container Inspection Dashboard">
+    <title>Dashboard | Container Inspection</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+
+<body>
+    <div id="loadingOverlay" class="loading-overlay d-none">
+        <div class="spinner"></div>
+    </div>
+    <div id="toastContainer" class="toast-container"></div>
+
+    <div class="app-container">
+        <!-- Sidebar Overlay -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <path d="M12 2L2 7l10 5 10-5-10-5z" />
+                        <path d="M2 17l10 5 10-5" />
+                        <path d="M2 12l10 5 10-5" />
+                    </svg>
+                    ocean
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="/dashboard" class="nav-item active">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="7" />
+                        <rect x="14" y="3" width="7" height="7" />
+                        <rect x="14" y="14" width="7" height="7" />
+                        <rect x="3" y="14" width="7" height="7" />
+                    </svg>
+                    Dashboard
+                </a>
+                <a href="/jobs" class="nav-item" id="navJobs">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+                        <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
+                        <line x1="9" y1="12" x2="15" y2="12" />
+                        <line x1="9" y1="16" x2="15" y2="16" />
+                    </svg>
+                    Assign Job
+                </a>
+                <a href="/tracking" class="nav-item" id="navTracking">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10" />
+                        <polyline points="12 6 12 12 16 14" />
+                    </svg>
+                    Tracking
+                </a>
+                <a href="/inspection" class="nav-item" id="navForm" style="display:none;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                        <polyline points="14 2 14 8 20 8" />
+                        <line x1="16" y1="13" x2="8" y2="13" />
+                        <line x1="16" y1="17" x2="8" y2="17" />
+                        <polyline points="10 9 9 9 8 9" />
+                    </svg>
+                    Form
+                </a>
+                <a href="/reports" class="nav-item" id="navCalendar">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                        <line x1="16" y1="2" x2="16" y2="6" />
+                        <line x1="8" y1="2" x2="8" y2="6" />
+                        <line x1="3" y1="10" x2="21" y2="10" />
+                    </svg>
+                    Calendar
+                </a>
+                <a href="#" class="nav-item" onclick="logout()">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                        <polyline points="16 17 21 12 16 7" />
+                        <line x1="21" y1="12" x2="9" y2="12" />
+                    </svg>
+                    Log Out
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <button class="menu-toggle" id="menuToggle">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
+                            <line x1="3" y1="12" x2="21" y2="12" />
+                            <line x1="3" y1="6" x2="21" y2="6" />
+                            <line x1="3" y1="18" x2="21" y2="18" />
+                        </svg>
+                    </button>
+                    <span class="header-title">Job List</span>
+                </div>
+                <div class="header-right">
+                    <svg class="header-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8" />
+                        <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                    </svg>
+                    <svg class="header-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                        <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                    </svg>
+                    <div class="user-avatar" id="userAvatar"></div>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <div class="page-content">
+
+                <!-- OS & Admin: Create Job Section -->
+                <div id="createJobSection" style="display:none;">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">📋 Create New Job</h3>
+                        </div>
+                        <div class="card-body">
+                            <form id="createJobForm">
+                                <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+                                    <div class="form-group">
+                                        <label class="form-label">Booking Reference *</label>
+                                        <input type="text" class="form-control" id="jobBookingRef"
+                                            placeholder="e.g. EBKG15633341" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Line (Shipping Line)</label>
+                                        <select class="form-control form-select" id="jobShippingLine">
+                                            <option value="">Choose...</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">No. of Containers</label>
+                                        <input type="number" class="form-control" id="jobContainerCount" value="1"
+                                            min="1">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Type of Containers</label>
+                                        <select class="form-control form-select" id="jobContainerType">
+                                            <option value="">Choose...</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Place / Yard</label>
+                                        <input type="text" class="form-control" id="jobPlace"
+                                            placeholder="e.g. Zircon, Chennai">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Client Name</label>
+                                        <input type="text" class="form-control" id="jobClientName"
+                                            placeholder="e.g. SUNDARAM CLAYTON">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Remarks</label>
+                                    <textarea class="form-control" id="jobRemarks" rows="2"
+                                        placeholder="Any additional notes..."></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-primary" style="margin-top:12px;">✅ Create
+                                    Job</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats Grid -->
+                <div class="stats-grid" style="margin-top:20px;">
+                    <div class="stat-card">
+                        <div class="stat-value" id="statTotal">0</div>
+                        <div class="stat-label">Total Jobs</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="statNotAssigned" style="color:#dc2626;">0</div>
+                        <div class="stat-label">Not Assigned</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="statPending" style="color:#d97706;">0</div>
+                        <div class="stat-label">Pending</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="statCompleted" style="color:#059669;">0</div>
+                        <div class="stat-label">Completed</div>
+                    </div>
+                </div>
+
+                <!-- Active Jobs Card -->
+                <div class="card" style="margin-top:20px;">
+                    <div class="card-header">
+                        <h3 class="card-title">Active Jobs</h3>
+                        <div style="display:flex;gap:8px;">
+                            <select id="filterStatus" class="form-control"
+                                style="width:auto;font-size:12px;padding:4px 8px;" onchange="loadJobs()">
+                                <option value="">All Status</option>
+                                <option value="not_assigned">Not Assigned</option>
+                                <option value="pending">Pending</option>
+                                <option value="in_progress">In Progress</option>
+                                <option value="completed">Completed</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>S.No</th>
+                                    <th>Booking Ref</th>
+                                    <th>Client</th>
+                                    <th>Line</th>
+                                    <th>Type</th>
+                                    <th>Containers</th>
+                                    <th>Place</th>
+                                    <th>Inspector</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="jobsTable">
+                                <tr>
+                                    <td colspan="10" class="text-center text-muted p-lg">Loading...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Surveyor Report (Admin only) -->
+                <div class="card admin-only" id="productivityCard" style="margin-top:20px;">
+                    <div class="card-header">
+                        <h3 class="card-title">Surveyor Report</h3>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Surveyor</th>
+                                    <th>Total Containers Surveyed</th>
+                                </tr>
+                            </thead>
+                            <tbody id="productivityTable">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Job Detail Modal -->
+    <div id="jobModal" class="modal-overlay">
+        <div class="modal" style="max-width:600px;">
+            <div class="modal-header">
+                <h3 class="modal-title">Job Details</h3>
+                <button class="modal-close" onclick="closeModal()">×</button>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+            <div class="modal-footer" id="modalFooter">
+                <button class="btn btn-secondary" onclick="closeModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/app.js"></script>
+    <script>
+        if (!requireAuth()) throw new Error('Not authenticated');
+
+        const currentUser = getUser();
+
+        // Sidebar toggle
+        document.getElementById('menuToggle').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.toggle('active');
+            document.getElementById('sidebarOverlay').classList.toggle('active');
+        });
+        document.getElementById('sidebarOverlay').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.remove('active');
+            document.getElementById('sidebarOverlay').classList.remove('active');
+        });
+
+        // Initialize based on role
+        document.addEventListener('DOMContentLoaded', () => {
+            // Show create form ONLY for Office Support
+            if (currentUser.role === 'office_support') {
+                document.getElementById('createJobSection').style.display = 'block';
+            }
+            // Hide productivity card for non-admin
+            if (currentUser.role !== 'admin') {
+                document.getElementById('productivityCard').style.display = 'none';
+            }
+
+            // Sidebar visibility by role
+            // Admin: Dashboard, Assign Job, Tracking, Calendar
+            // Office Support: Dashboard, Calendar
+            // Inspector: Dashboard, Calendar
+            if (currentUser.role === 'inspector' || currentUser.role === 'office_support') {
+                document.getElementById('navJobs').style.display = 'none';
+                document.getElementById('navTracking').style.display = 'none';
+            }
+            if (currentUser.role === 'inspector') {
+                document.getElementById('navForm').style.display = 'flex';
+                document.getElementById('navCalendar').style.display = 'none';
+            }
+
+            loadDropdowns();
+            loadJobs();
+            loadStats();
+        });
+
+        let allInspectors = [];
+
+        // Load dropdown data
+        async function loadDropdowns() {
+            try {
+                const [linesData, typesData] = await Promise.all([
+                    apiRequest('/api/reference/shipping-lines'),
+                    apiRequest('/api/reference/container-types')
+                ]);
+
+                if (linesData.success) {
+                    const slSelect = document.getElementById('jobShippingLine');
+                    (linesData.shippingLines || []).forEach(sl => {
+                        slSelect.innerHTML += `<option value="${sl.id}">${sl.code} - ${sl.name}</option>`;
+                    });
+                }
+
+                if (typesData.success) {
+                    // Container types
+                    const ctSelect = document.getElementById('jobContainerType');
+                    (typesData.containerTypes || []).forEach(ct => {
+                        ctSelect.innerHTML += `<option value="${ct.id}">${ct.code} - ${ct.description}</option>`;
+                    });
+                }
+            } catch (e) { console.log('Form data error:', e); }
+
+            // Load inspectors for admin assign dropdown
+            if (currentUser.role === 'admin') {
+                try {
+                    const data = await apiRequest('/api/auth/users');
+                    if (data.success) {
+                        allInspectors = data.users.filter(u => u.role === 'inspector');
+                    }
+                } catch (e) { console.log('Users error:', e); }
+            }
+        }
+
+        // Create job form
+        document.getElementById('createJobForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            showLoading();
+            try {
+                const body = {
+                    booking_ref: document.getElementById('jobBookingRef').value,
+                    client_name: document.getElementById('jobClientName').value || null,
+                    shipping_line_id: document.getElementById('jobShippingLine').value || null,
+                    container_type_id: document.getElementById('jobContainerType').value || null,
+                    container_count: parseInt(document.getElementById('jobContainerCount').value) || 1,
+                    place: document.getElementById('jobPlace').value || null,
+                    remarks: document.getElementById('jobRemarks').value || null
+                };
+                const data = await apiRequest('/api/jobs', {
+                    method: 'POST',
+                    body: JSON.stringify(body)
+                });
+                if (data.success) {
+                    showToast('Job created successfully!', 'success');
+                    document.getElementById('createJobForm').reset();
+                    loadJobs();
+                    loadStats();
+                }
+            } catch (error) {
+                showToast('Failed to create job', 'error');
+            } finally { hideLoading(); }
+        });
+
+        // Load stats
+        async function loadStats() {
+            try {
+                const data = await apiRequest('/api/jobs');
+                if (data.success) {
+                    const jobs = data.jobs;
+                    document.getElementById('statTotal').textContent = jobs.length;
+                    document.getElementById('statNotAssigned').textContent = jobs.filter(j => j.status === 'not_assigned').length;
+                    document.getElementById('statPending').textContent = jobs.filter(j => j.status === 'pending' || j.status === 'in_progress').length;
+                    document.getElementById('statCompleted').textContent = jobs.filter(j => j.status === 'completed').length;
+                }
+
+                // Productivity table for admin
+                if (currentUser.role === 'admin') {
+                    try {
+                        const stats = await apiRequest('/api/reports/stats');
+                        if (stats.success && stats.stats.inspectorStats) {
+                            const prodTable = document.getElementById('productivityTable');
+                            prodTable.innerHTML = stats.stats.inspectorStats.map(i => `
+                                <tr><td>${i.full_name}</td><td>${i.total_inspections}</td></tr>
+                            `).join('') || '<tr><td colspan="2" class="text-center text-muted">No data</td></tr>';
+                        }
+                    } catch (e) { }
+                }
+            } catch (error) {
+                console.error('Stats error:', error);
+            }
+        }
+
+        // Load jobs
+        async function loadJobs() {
+            try {
+                let url = '/api/jobs';
+                const status = document.getElementById('filterStatus').value;
+                if (status) url += `?status=${status}`;
+                const data = await apiRequest(url);
+                if (data.success) {
+                    renderJobs(data.jobs);
+                }
+            } catch (error) {
+                showToast('Failed to load jobs', 'error');
+            }
+        }
+
+        // Render jobs table
+        function renderJobs(jobs) {
+            const tbody = document.getElementById('jobsTable');
+            if (jobs.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="10" class="text-center text-muted p-lg">No jobs found</td></tr>';
+                return;
+            }
+            tbody.innerHTML = jobs.map((job, i) => {
+                // For inspector: show "Start Survey" link
+                let actionHtml = '';
+                if (currentUser.role === 'inspector' && (job.status === 'pending' || job.status === 'in_progress')) {
+                    actionHtml = `<button class="btn btn-primary" style="font-size:11px;padding:4px 10px;" onclick="startSurvey(${job.id})">📋 Start Survey</button>`;
+                } else if (currentUser.role === 'admin' && job.status === 'not_assigned') {
+                    actionHtml = `
+                        <select class="form-control" style="font-size:11px;padding:3px 6px;width:auto;display:inline;" id="assign_${job.id}">
+                            <option value="">Assign to...</option>
+                            ${allInspectors.map(ins => `<option value="${ins.id}">${ins.full_name}</option>`).join('')}
+                        </select>
+                        <button class="btn btn-primary" style="font-size:11px;padding:4px 8px;" onclick="assignJob(${job.id})">Assign</button>
+                    `;
+                } else if (job.status === 'completed') {
+                    actionHtml = `
+                        <button class="btn" style="font-size:11px;padding:4px 8px;background:#25D366;color:#fff;" onclick="shareWhatsApp(${job.id})">📲</button>
+                        <button class="btn btn-secondary" style="font-size:11px;padding:4px 8px;" onclick="downloadTxt(${job.id})">📄 TXT</button>
+                    `;
+                } else {
+                    actionHtml = `<span class="table-action" onclick="viewJob(${job.id})" style="cursor:pointer;">👁️</span>`;
+                }
+
+                return `<tr>
+                    <td>${i + 1}</td>
+                    <td><strong>${job.booking_ref}</strong></td>
+                    <td>${job.client_name || 'N/A'}</td>
+                    <td>${job.shipping_line_name || 'N/A'}</td>
+                    <td>${job.container_type_desc || 'N/A'}</td>
+                    <td>${job.container_count}</td>
+                    <td>${job.place || 'N/A'}</td>
+                    <td>${job.assigned_to_name || '<em style="color:#999;">-</em>'}</td>
+                    <td>${getJobStatusBadge(job.status)}</td>
+                    <td>${actionHtml}</td>
+                </tr>`;
+            }).join('');
+        }
+
+        function getJobStatusBadge(status) {
+            const m = {
+                'not_assigned': ['#fee2e2', '#dc2626', 'Not Assigned'],
+                'pending': ['#fef3c7', '#d97706', 'Pending'],
+                'in_progress': ['#dbeafe', '#2563eb', 'In Progress'],
+                'completed': ['#d1fae5', '#059669', 'Completed']
+            };
+            const s = m[status] || ['#f3f4f6', '#666', status];
+            return `<span style="background:${s[0]};color:${s[1]};padding:3px 10px;border-radius:12px;font-size:11px;font-weight:600;">${s[2]}</span>`;
+        }
+
+        // Assign job (Admin)
+        async function assignJob(jobId) {
+            const sel = document.getElementById(`assign_${jobId}`);
+            if (!sel || !sel.value) { showToast('Select an inspector first', 'error'); return; }
+            showLoading();
+            try {
+                const data = await apiRequest(`/api/jobs/${jobId}/assign`, {
+                    method: 'PUT',
+                    body: JSON.stringify({ assigned_to: parseInt(sel.value) })
+                });
+                if (data.success) {
+                    showToast(data.message, 'success');
+                    loadJobs();
+                    loadStats();
+                }
+            } catch (e) { showToast('Failed to assign', 'error'); }
+            finally { hideLoading(); }
+        }
+
+        // Inspector: Start survey
+        function startSurvey(jobId) {
+            window.location.href = `/inspection?jobId=${jobId}`;
+        }
+
+        // View job details modal
+        async function viewJob(id) {
+            showLoading();
+            try {
+                const data = await apiRequest('/api/jobs');
+                if (data.success) {
+                    const job = data.jobs.find(j => j.id === id);
+                    if (!job) { showToast('Not found', 'error'); return; }
+
+                    document.getElementById('modalBody').innerHTML = `
+                        <table style="width:100%;">
+                            <tr><th style="width:35%;">Booking Ref</th><td>${job.booking_ref}</td></tr>
+                            <tr><th>Client</th><td>${job.client_name || 'N/A'}</td></tr>
+                            <tr><th>Shipping Line</th><td>${job.shipping_line_name || 'N/A'}</td></tr>
+                            <tr><th>Container Type</th><td>${job.container_type_desc || 'N/A'}</td></tr>
+                            <tr><th>Containers</th><td>${job.container_count}</td></tr>
+                            <tr><th>Place</th><td>${job.place || 'N/A'}</td></tr>
+                            <tr><th>Inspector</th><td>${job.assigned_to_name || 'Not Assigned'}</td></tr>
+                            <tr><th>Status</th><td>${getJobStatusBadge(job.status)}</td></tr>
+                            <tr><th>Remarks</th><td>${job.remarks || '-'}</td></tr>
+                            <tr><th>Created By</th><td>${job.created_by_name || 'N/A'}</td></tr>
+                            <tr><th>Created</th><td>${formatDate(job.created_at)}</td></tr>
+                        </table>
+                    `;
+
+                    let footer = '<button class="btn btn-secondary" onclick="closeModal()">Close</button>';
+                    if (job.status === 'completed') {
+                        footer += ` <button class="btn" style="background:#25D366;color:#fff;" onclick="shareWhatsApp(${job.id})">📲 WhatsApp</button>`;
+                        footer += ` <button class="btn btn-secondary" onclick="downloadTxt(${job.id})">📄 Download TXT</button>`;
+                    }
+                    document.getElementById('modalFooter').innerHTML = footer;
+                    document.getElementById('jobModal').classList.add('active');
+                }
+            } catch (e) { showToast('Error', 'error'); }
+            finally { hideLoading(); }
+        }
+
+        // WhatsApp share
+        async function shareWhatsApp(id) {
+            try {
+                const data = await apiRequest(`/api/jobs/${id}/whatsapp`);
+                if (data.success) window.open(data.whatsappUrl, '_blank');
+            } catch (e) { showToast('Failed', 'error'); }
+        }
+
+        // Download TXT
+        async function downloadTxt(id) {
+            try {
+                const token = localStorage.getItem('token');
+                const res = await fetch(`/api/jobs/${id}/download/txt`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (res.ok) {
+                    const blob = await res.blob();
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `job_${id}.txt`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                } else {
+                    showToast('Download failed', 'error');
+                }
+            } catch (e) { showToast('Download error', 'error'); }
+        }
+
+        function closeModal() {
+            document.getElementById('jobModal').classList.remove('active');
+        }
+    </script>
+</body>
+
+</html>

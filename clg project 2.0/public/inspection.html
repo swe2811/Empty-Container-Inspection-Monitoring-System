@@ -1,0 +1,1082 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Container Inspection Form">
+    <title>Container Inspection | Ocean</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+
+<body>
+    <div id="loadingOverlay" class="loading-overlay d-none">
+        <div class="spinner"></div>
+    </div>
+    <div id="toastContainer" class="toast-container"></div>
+
+    <div class="app-container">
+        <!-- Sidebar Overlay -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <path d="M12 2L2 7l10 5 10-5-10-5z" />
+                        <path d="M2 17l10 5 10-5" />
+                        <path d="M2 12l10 5 10-5" />
+                    </svg>
+                    ocean
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="/dashboard" class="nav-item">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="7" />
+                        <rect x="14" y="3" width="7" height="7" />
+                        <rect x="14" y="14" width="7" height="7" />
+                        <rect x="3" y="14" width="7" height="7" />
+                    </svg>
+                    Dashboard
+                </a>
+                <a href="/jobs" class="nav-item" id="navJobs">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+                        <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
+                        <line x1="9" y1="12" x2="15" y2="12" />
+                        <line x1="9" y1="16" x2="15" y2="16" />
+                    </svg>
+                    Assign Job
+                </a>
+                <a href="/tracking" class="nav-item" id="navTracking">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10" />
+                        <polyline points="12 6 12 12 16 14" />
+                    </svg>
+                    Tracking
+                </a>
+                <a href="/inspection" class="nav-item active" id="navForm" style="display:none;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                        <polyline points="14 2 14 8 20 8" />
+                        <line x1="16" y1="13" x2="8" y2="13" />
+                        <line x1="16" y1="17" x2="8" y2="17" />
+                        <polyline points="10 9 9 9 8 9" />
+                    </svg>
+                    Form
+                </a>
+                <a href="/reports" class="nav-item" id="navCalendar">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                        <line x1="16" y1="2" x2="16" y2="6" />
+                        <line x1="8" y1="2" x2="8" y2="6" />
+                        <line x1="3" y1="10" x2="21" y2="10" />
+                    </svg>
+                    Calendar
+                </a>
+                <a href="#" class="nav-item" onclick="logout()">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                        <polyline points="16 17 21 12 16 7" />
+                        <line x1="21" y1="12" x2="9" y2="12" />
+                    </svg>
+                    Log Out
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <button class="menu-toggle" id="menuToggle">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
+                            <line x1="3" y1="12" x2="21" y2="12" />
+                            <line x1="3" y1="6" x2="21" y2="6" />
+                            <line x1="3" y1="18" x2="21" y2="18" />
+                        </svg>
+                    </button>
+                    <span class="header-title">Container Inspection</span>
+                </div>
+                <div class="header-right">
+                    <svg class="header-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8" />
+                        <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                    </svg>
+                    <div class="user-avatar" id="userAvatar"></div>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <div class="page-content">
+                <!-- Breadcrumb -->
+                <div class="breadcrumb">
+                    <a href="/dashboard">Home</a> / Container Inspection
+                </div>
+
+                <!-- Inspection Form -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Container Inspection Form</h3>
+                    </div>
+                    <div class="card-body">
+                        <form id="inspectionForm">
+                            <h3
+                                style="text-align:center; font-size:16px; font-weight:700; margin-bottom:20px; color:var(--primary); text-transform:uppercase;">
+                                Container Inspection Report</h3>
+
+                            <!-- Survey Info Row -->
+                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                                <div class="form-group">
+                                    <label class="form-label">Survey Applicant</label>
+                                    <input type="text" class="form-control" id="clientName"
+                                        placeholder="e.g. SUNDARAM CLAYTON">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Line / Agent</label>
+                                    <select class="form-control form-select" id="shippingLine" required>
+                                        <option value="">Choose...</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px;">
+                                <div class="form-group">
+                                    <label class="form-label">Survey Date/Time</label>
+                                    <input type="datetime-local" class="form-control" id="surveyDateTime">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Place of Inspection</label>
+                                    <select class="form-control form-select" id="yard">
+                                        <option value="">Choose...</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">In Stack / Out of Stack</label>
+                                    <select class="form-control form-select" id="stackType">
+                                        <option value="in_stack">In Stack</option>
+                                        <option value="out_of_stack">Out of Stack</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Booking Reference Number -->
+                            <div class="form-group">
+                                <label class="form-label">Booking Reference Number</label>
+                                <input type="text" class="form-control" id="bookingRefNumber"
+                                    placeholder="e.g. EBKG15633341">
+                            </div>
+
+                            <hr style="margin: 16px 0; border-color: var(--border-light);">
+                            <h4 style="font-size:14px; font-weight:700; margin-bottom:12px;">Container Details</h4>
+
+                            <!-- Container No with QR -->
+                            <div class="form-group">
+                                <label class="form-label">Container No.</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="containerNumber"
+                                        placeholder="ABCD1234567" required>
+                                    <button type="button" class="btn btn-secondary" onclick="scanQR()">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"
+                                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                                            <rect x="7" y="7" width="3" height="3" />
+                                            <rect x="14" y="7" width="3" height="3" />
+                                            <rect x="7" y="14" width="3" height="3" />
+                                            <rect x="14" y="14" width="3" height="3" />
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Container Detail Fields (matching reference form) -->
+                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                                <div class="form-group">
+                                    <label class="form-label">1. Type / Size / MFG</label>
+                                    <div class="input-group">
+                                        <select class="form-control form-select" id="containerType" required>
+                                            <option value="">Choose...</option>
+                                        </select>
+                                        <input type="text" class="form-control" id="mfgYear" placeholder="Year"
+                                            style="max-width: 80px;">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">2. Classification</label>
+                                    <input type="text" class="form-control" id="classification"
+                                        placeholder="e.g. GP, HC, RF">
+                                </div>
+                            </div>
+                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                                <div class="form-group">
+                                    <label class="form-label">3. CSC Due</label>
+                                    <input type="text" class="form-control" id="cscDue" placeholder="e.g. 12/2027">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">4. Tare / Payload (KGS)</label>
+                                    <input type="text" class="form-control" id="tarePayload"
+                                        placeholder="e.g. 2250 / 28230">
+                                </div>
+                            </div>
+
+                            <hr style="margin: 16px 0; border-color: var(--border-light);">
+                            <h4 style="font-size:14px; font-weight:700; margin-bottom:12px;">Components Inspection</h4>
+                            <p style="font-size:12px; color:var(--text-secondary); margin-bottom:12px;">For each
+                                component, mark Internal/External condition</p>
+
+                            <!-- Components Checklist -->
+                            <style>
+                                .section-header {
+                                    background: var(--bg-primary);
+                                    padding: 8px 12px;
+                                    border-radius: 8px;
+                                    margin-bottom: 4px;
+                                    margin-top: 8px;
+                                    font-weight: 600;
+                                    font-size: 13px;
+                                    color: var(--primary);
+                                    text-transform: uppercase;
+                                }
+
+                                .inspection-question-dual {
+                                    background: white;
+                                    padding: 12px;
+                                    border-radius: 8px;
+                                    border: 1px solid var(--border-light);
+                                    margin-bottom: 8px;
+                                }
+
+                                .dual-options {
+                                    display: flex;
+                                    justify-content: space-between;
+                                    margin-top: 8px;
+                                }
+
+                                .option-group {
+                                    display: flex;
+                                    align-items: center;
+                                    gap: 8px;
+                                    font-size: 13px;
+                                }
+
+                                .opt-label {
+                                    font-weight: 600;
+                                    color: var(--text-secondary);
+                                    width: 30px;
+                                }
+                            </style>
+
+                            <div class="d-flex justify-content-between mb-2">
+                                <span style="font-size:12px; font-weight:700;">COMPONENT</span>
+                                <div style="display:flex; gap:30px; font-size:12px; font-weight:700;">
+                                    <span>INTERNAL</span>
+                                    <span>EXTERNAL</span>
+                                </div>
+                            </div>
+
+                            <div id="inspectionQuestions">
+                                <!-- 5. PANELS -->
+                                <div class="section-header">5. PANELS</div>
+                                <div class="inspection-question-dual" data-location="panel_left">
+                                    <div class="question-header">
+                                        <span class="question-title">Left Panel</span>
+                                        <button type="button" class="camera-btn"
+                                            onclick="capturePhoto('panel_left')">📷</button>
+                                    </div>
+                                    <div class="dual-options">
+                                        <div class="option-group">
+                                            <span class="opt-label">Int:</span>
+                                            <label><input type="radio" name="q_panel_left_int" value="satisfied"
+                                                    checked> OK</label>
+                                            <label><input type="radio" name="q_panel_left_int" value="not_satisfied">
+                                                X</label>
+                                        </div>
+                                        <div class="option-group">
+                                            <span class="opt-label">Ext:</span>
+                                            <label><input type="radio" name="q_panel_left_ext" value="satisfied"
+                                                    checked> OK</label>
+                                            <label><input type="radio" name="q_panel_left_ext" value="not_satisfied">
+                                                X</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="inspection-question-dual" data-location="panel_front">
+                                    <div class="question-header">
+                                        <span class="question-title">Front Panel</span>
+                                        <button type="button" class="camera-btn"
+                                            onclick="capturePhoto('panel_front')">📷</button>
+                                    </div>
+                                    <div class="dual-options">
+                                        <div class="option-group">
+                                            <span class="opt-label">Int:</span>
+                                            <label><input type="radio" name="q_panel_front_int" value="satisfied"
+                                                    checked> OK</label>
+                                            <label><input type="radio" name="q_panel_front_int" value="not_satisfied">
+                                                X</label>
+                                        </div>
+                                        <div class="option-group">
+                                            <span class="opt-label">Ext:</span>
+                                            <label><input type="radio" name="q_panel_front_ext" value="satisfied"
+                                                    checked> OK</label>
+                                            <label><input type="radio" name="q_panel_front_ext" value="not_satisfied">
+                                                X</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="inspection-question-dual" data-location="panel_right">
+                                    <div class="question-header">
+                                        <span class="question-title">Right Panel</span>
+                                        <button type="button" class="camera-btn"
+                                            onclick="capturePhoto('panel_right')">📷</button>
+                                    </div>
+                                    <div class="dual-options">
+                                        <div class="option-group">
+                                            <span class="opt-label">Int:</span>
+                                            <label><input type="radio" name="q_panel_right_int" value="satisfied"
+                                                    checked> OK</label>
+                                            <label><input type="radio" name="q_panel_right_int" value="not_satisfied">
+                                                X</label>
+                                        </div>
+                                        <div class="option-group">
+                                            <span class="opt-label">Ext:</span>
+                                            <label><input type="radio" name="q_panel_right_ext" value="satisfied"
+                                                    checked> OK</label>
+                                            <label><input type="radio" name="q_panel_right_ext" value="not_satisfied">
+                                                X</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="inspection-question-dual" data-location="panel_roof">
+                                    <div class="question-header">
+                                        <span class="question-title">Roof Panel</span>
+                                        <button type="button" class="camera-btn"
+                                            onclick="capturePhoto('panel_roof')">📷</button>
+                                    </div>
+                                    <div class="dual-options">
+                                        <div class="option-group">
+                                            <span class="opt-label">Int:</span>
+                                            <label><input type="radio" name="q_panel_roof_int" value="satisfied"
+                                                    checked> OK</label>
+                                            <label><input type="radio" name="q_panel_roof_int" value="not_satisfied">
+                                                X</label>
+                                        </div>
+                                        <div class="option-group">
+                                            <span class="opt-label">Ext:</span>
+                                            <label><input type="radio" name="q_panel_roof_ext" value="satisfied"
+                                                    checked> OK</label>
+                                            <label><input type="radio" name="q_panel_roof_ext" value="not_satisfied">
+                                                X</label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 6. RAILS -->
+                                <div class="section-header">6. RAILS</div>
+                                <div class="inspection-question-dual" data-location="rails_end">
+                                    <div class="question-header">
+                                        <span class="question-title">End Rail</span>
+                                        <button type="button" class="camera-btn"
+                                            onclick="capturePhoto('rails_end')">📷</button>
+                                    </div>
+                                    <div class="dual-options">
+                                        <div class="option-group">
+                                            <span class="opt-label">Int:</span>
+                                            <label><input type="radio" name="q_rails_end_int" value="satisfied" checked>
+                                                OK</label>
+                                            <label><input type="radio" name="q_rails_end_int" value="not_satisfied">
+                                                X</label>
+                                        </div>
+                                        <div class="option-group">
+                                            <span class="opt-label">Ext:</span>
+                                            <label><input type="radio" name="q_rails_end_ext" value="satisfied" checked>
+                                                OK</label>
+                                            <label><input type="radio" name="q_rails_end_ext" value="not_satisfied">
+                                                X</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="inspection-question-dual" data-location="rails_side">
+                                    <div class="question-header">
+                                        <span class="question-title">Side Rail</span>
+                                        <button type="button" class="camera-btn"
+                                            onclick="capturePhoto('rails_side')">📷</button>
+                                    </div>
+                                    <div class="dual-options">
+                                        <div class="option-group">
+                                            <span class="opt-label">Int:</span>
+                                            <label><input type="radio" name="q_rails_side_int" value="satisfied"
+                                                    checked> OK</label>
+                                            <label><input type="radio" name="q_rails_side_int" value="not_satisfied">
+                                                X</label>
+                                        </div>
+                                        <div class="option-group">
+                                            <span class="opt-label">Ext:</span>
+                                            <label><input type="radio" name="q_rails_side_ext" value="satisfied"
+                                                    checked> OK</label>
+                                            <label><input type="radio" name="q_rails_side_ext" value="not_satisfied">
+                                                X</label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 7. CORNER POSTS -->
+                                <div class="section-header">7. CORNER POSTS</div>
+                                <div class="inspection-question-dual" data-location="corner_posts">
+                                    <div class="question-header">
+                                        <span class="question-title">Corner Posts</span>
+                                        <button type="button" class="camera-btn"
+                                            onclick="capturePhoto('corner_posts')">📷</button>
+                                    </div>
+                                    <div class="dual-options">
+                                        <div class="option-group">
+                                            <span class="opt-label">Int:</span>
+                                            <label><input type="radio" name="q_corner_posts_int" value="satisfied"
+                                                    checked> OK</label>
+                                            <label><input type="radio" name="q_corner_posts_int" value="not_satisfied">
+                                                X</label>
+                                        </div>
+                                        <div class="option-group">
+                                            <span class="opt-label">Ext:</span>
+                                            <label><input type="radio" name="q_corner_posts_ext" value="satisfied"
+                                                    checked> OK</label>
+                                            <label><input type="radio" name="q_corner_posts_ext" value="not_satisfied">
+                                                X</label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 8. DOOR -->
+                                <div class="section-header">8. DOOR</div>
+                                <div class="inspection-question-dual" data-location="door_panel">
+                                    <div class="question-header">
+                                        <span class="question-title">Door Panel</span>
+                                        <button type="button" class="camera-btn"
+                                            onclick="capturePhoto('door_panel')">📷</button>
+                                    </div>
+                                    <div class="dual-options">
+                                        <div class="option-group">
+                                            <span class="opt-label">Int:</span>
+                                            <label><input type="radio" name="q_door_panel_int" value="satisfied"
+                                                    checked> OK</label>
+                                            <label><input type="radio" name="q_door_panel_int" value="not_satisfied">
+                                                X</label>
+                                        </div>
+                                        <div class="option-group">
+                                            <span class="opt-label">Ext:</span>
+                                            <label><input type="radio" name="q_door_panel_ext" value="satisfied"
+                                                    checked> OK</label>
+                                            <label><input type="radio" name="q_door_panel_ext" value="not_satisfied">
+                                                X</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="inspection-question-dual" data-location="door_hardwares">
+                                    <div class="question-header">
+                                        <span class="question-title">Hardwares</span>
+                                        <button type="button" class="camera-btn"
+                                            onclick="capturePhoto('door_hardwares')">📷</button>
+                                    </div>
+                                    <div class="dual-options">
+                                        <div class="option-group">
+                                            <span class="opt-label">Int:</span>
+                                            <label><input type="radio" name="q_door_hardwares_int" value="satisfied"
+                                                    checked> OK</label>
+                                            <label><input type="radio" name="q_door_hardwares_int"
+                                                    value="not_satisfied"> X</label>
+                                        </div>
+                                        <div class="option-group">
+                                            <span class="opt-label">Ext:</span>
+                                            <label><input type="radio" name="q_door_hardwares_ext" value="satisfied"
+                                                    checked> OK</label>
+                                            <label><input type="radio" name="q_door_hardwares_ext"
+                                                    value="not_satisfied"> X</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="inspection-question-dual" data-location="door_gaskets">
+                                    <div class="question-header">
+                                        <span class="question-title">Gaskets</span>
+                                        <button type="button" class="camera-btn"
+                                            onclick="capturePhoto('door_gaskets')">📷</button>
+                                    </div>
+                                    <div class="dual-options">
+                                        <div class="option-group">
+                                            <span class="opt-label">Int:</span>
+                                            <label><input type="radio" name="q_door_gaskets_int" value="satisfied"
+                                                    checked> OK</label>
+                                            <label><input type="radio" name="q_door_gaskets_int" value="not_satisfied">
+                                                X</label>
+                                        </div>
+                                        <div class="option-group">
+                                            <span class="opt-label">Ext:</span>
+                                            <label><input type="radio" name="q_door_gaskets_ext" value="satisfied"
+                                                    checked> OK</label>
+                                            <label><input type="radio" name="q_door_gaskets_ext" value="not_satisfied">
+                                                X</label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 9. RETAINER FASTENERS -->
+                                <div class="section-header">9. RETAINER FASTENERS</div>
+                                <div class="inspection-question-dual" data-location="retainer_fasteners">
+                                    <div class="question-header">
+                                        <span class="question-title">3rd, 4th Retainer Fasteners</span>
+                                        <button type="button" class="camera-btn"
+                                            onclick="capturePhoto('retainer_fasteners')">📷</button>
+                                    </div>
+                                    <div class="dual-options">
+                                        <div class="option-group">
+                                            <span class="opt-label">Int:</span>
+                                            <label><input type="radio" name="q_retainer_fasteners_int" value="satisfied"
+                                                    checked> OK</label>
+                                            <label><input type="radio" name="q_retainer_fasteners_int"
+                                                    value="not_satisfied"> X</label>
+                                        </div>
+                                        <div class="option-group">
+                                            <span class="opt-label">Ext:</span>
+                                            <label><input type="radio" name="q_retainer_fasteners_ext" value="satisfied"
+                                                    checked> OK</label>
+                                            <label><input type="radio" name="q_retainer_fasteners_ext"
+                                                    value="not_satisfied"> X</label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 10. FLOOR BOARD -->
+                                <div class="section-header">10. FLOOR BOARD</div>
+                                <div class="inspection-question-dual" data-location="floor_board">
+                                    <div class="question-header">
+                                        <span class="question-title">Floor Board</span>
+                                        <button type="button" class="camera-btn"
+                                            onclick="capturePhoto('floor_board')">📷</button>
+                                    </div>
+                                    <div class="dual-options">
+                                        <div class="option-group">
+                                            <span class="opt-label">Int:</span>
+                                            <label><input type="radio" name="q_floor_board_int" value="satisfied"
+                                                    checked> OK</label>
+                                            <label><input type="radio" name="q_floor_board_int" value="not_satisfied">
+                                                X</label>
+                                        </div>
+                                        <div class="option-group">
+                                            <span class="opt-label">Ext:</span>
+                                            <label><input type="radio" name="q_floor_board_ext" value="satisfied"
+                                                    checked> OK</label>
+                                            <label><input type="radio" name="q_floor_board_ext" value="not_satisfied">
+                                                X</label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 11. UNDERSTRUCTURE -->
+                                <div class="section-header">11. UNDERSTRUCTURE</div>
+                                <div class="inspection-question-dual" data-location="understructure">
+                                    <div class="question-header">
+                                        <span class="question-title">Understructure</span>
+                                        <button type="button" class="camera-btn"
+                                            onclick="capturePhoto('understructure')">📷</button>
+                                    </div>
+                                    <div class="dual-options">
+                                        <div class="option-group">
+                                            <span class="opt-label">Int:</span>
+                                            <label><input type="radio" name="q_understructure_int" value="satisfied"
+                                                    checked> OK</label>
+                                            <label><input type="radio" name="q_understructure_int"
+                                                    value="not_satisfied"> X</label>
+                                        </div>
+                                        <div class="option-group">
+                                            <span class="opt-label">Ext:</span>
+                                            <label><input type="radio" name="q_understructure_ext" value="satisfied"
+                                                    checked> OK</label>
+                                            <label><input type="radio" name="q_understructure_ext"
+                                                    value="not_satisfied"> X</label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 12. CLEANLINESS -->
+                                <div class="section-header">12. INT. - CLEANLINESS</div>
+                                <div class="inspection-question-dual" data-location="int_cleanliness">
+                                    <div class="question-header">
+                                        <span class="question-title">Interior Cleanliness</span>
+                                        <button type="button" class="camera-btn"
+                                            onclick="capturePhoto('int_cleanliness')">📷</button>
+                                    </div>
+                                    <div class="dual-options">
+                                        <div class="option-group">
+                                            <span class="opt-label">Int:</span>
+                                            <label><input type="radio" name="q_int_cleanliness_int" value="satisfied"
+                                                    checked> OK</label>
+                                            <label><input type="radio" name="q_int_cleanliness_int"
+                                                    value="not_satisfied"> X</label>
+                                        </div>
+                                        <div class="option-group">
+                                            <span class="opt-label">Ext:</span>
+                                            <label><input type="radio" name="q_int_cleanliness_ext" value="satisfied"
+                                                    checked> OK</label>
+                                            <label><input type="radio" name="q_int_cleanliness_ext"
+                                                    value="not_satisfied"> X</label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 13. ODOUR -->
+                                <div class="section-header">13. ODOUR</div>
+                                <div class="inspection-question-dual" data-location="odour">
+                                    <div class="question-header">
+                                        <span class="question-title">Odour</span>
+                                        <button type="button" class="camera-btn"
+                                            onclick="capturePhoto('odour')">📷</button>
+                                    </div>
+                                    <div class="dual-options">
+                                        <div class="option-group">
+                                            <span class="opt-label">Int:</span>
+                                            <label><input type="radio" name="q_odour_int" value="satisfied" checked>
+                                                OK</label>
+                                            <label><input type="radio" name="q_odour_int" value="not_satisfied">
+                                                X</label>
+                                        </div>
+                                        <div class="option-group">
+                                            <span class="opt-label">Ext:</span>
+                                            <label><input type="radio" name="q_odour_ext" value="satisfied" checked>
+                                                OK</label>
+                                            <label><input type="radio" name="q_odour_ext" value="not_satisfied">
+                                                X</label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- LIGHT TEST -->
+                                <div class="section-header">LIGHT TEST</div>
+                                <div class="inspection-question" data-location="light_test">
+                                    <div class="question-header">
+                                        <span class="question-title">Light Test</span>
+                                        <button type="button" class="camera-btn"
+                                            onclick="capturePhoto('light_test')">📷</button>
+                                    </div>
+                                    <div class="question-options">
+                                        <label class="form-check"><input type="radio" name="q_light_test"
+                                                value="satisfied" checked class="form-check-input"><span
+                                                class="form-check-label">OK</span></label>
+                                        <label class="form-check"><input type="radio" name="q_light_test"
+                                                value="not_satisfied" class="form-check-input"><span
+                                                class="form-check-label">Not OK</span></label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Remarks -->
+                            <div class="form-group" style="margin-top: 20px;">
+                                <label class="form-label">Remarks</label>
+                                <textarea class="form-control" id="remarks" rows="3"
+                                    placeholder="Additional notes..."></textarea>
+                            </div>
+
+                            <!-- Submit Button -->
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                Finish
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Camera Modal -->
+    <div id="cameraModal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Capture Photo</h3>
+                <button class="modal-close" onclick="closeCameraModal()">Ã—</button>
+            </div>
+            <div class="modal-body">
+                <div class="camera-container">
+                    <video id="cameraPreview" class="camera-preview" autoplay playsinline></video>
+                    <div class="camera-controls">
+                        <button type="button" class="btn btn-secondary" onclick="switchCamera()">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M23 4v6h-6" />
+                                <path d="M1 20v-6h6" />
+                                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+                            </svg>
+                        </button>
+                        <button type="button" class="capture-btn" onclick="takePhoto()"></button>
+                        <div style="width: 40px;"></div>
+                    </div>
+                </div>
+                <canvas id="photoCanvas" style="display: none;"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- QR Scanner Modal -->
+    <div id="qrModal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Scan QR/Barcode</h3>
+                <button class="modal-close" onclick="closeQRModal()">Ã—</button>
+            </div>
+            <div class="modal-body">
+                <div id="qrReader" style="width: 100%;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/html5-qrcode@2.3.4/html5-qrcode.min.js"></script>
+    <script src="/js/app.js"></script>
+    <script>
+        if (!requireAuth()) throw new Error('Not authenticated');
+
+        let currentLocation = null;
+        let cameraStream = null;
+        let useFrontCamera = false;
+        let html5QrCode = null;
+        let capturedPhotos = {};
+        let gpsLocation = null;
+
+        // Sidebar toggle
+        document.getElementById('menuToggle').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.toggle('active');
+            document.getElementById('sidebarOverlay').classList.toggle('active');
+        });
+
+        // Role-based sidebar
+        (function () {
+            const u = getUser();
+            if (u.role === 'inspector' || u.role === 'office_support') {
+                document.getElementById('navJobs').style.display = 'none';
+                document.getElementById('navTracking').style.display = 'none';
+            }
+            if (u.role === 'inspector') {
+                document.getElementById('navForm').style.display = 'flex';
+                document.getElementById('navCalendar').style.display = 'none';
+            }
+        })();
+
+        document.getElementById('sidebarOverlay').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.remove('active');
+            document.getElementById('sidebarOverlay').classList.remove('active');
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadReferenceData();
+            getGPSLocation();
+            // Check if coming from a job assignment
+            const urlParams = new URLSearchParams(window.location.search);
+            const jobId = urlParams.get('jobId');
+            if (jobId) {
+                window._currentJobId = jobId;
+                loadJobData(jobId);
+            }
+        });
+
+        // Load job data and pre-fill form
+        async function loadJobData(jobId) {
+            try {
+                const data = await apiRequest('/api/jobs');
+                if (data.success) {
+                    const job = data.jobs.find(j => j.id == jobId);
+                    if (job) {
+                        // Pre-fill fields
+                        if (job.booking_ref) document.getElementById('bookingRefNumber').value = job.booking_ref;
+                        if (job.client_name) document.getElementById('clientName').value = job.client_name;
+                        // Set dropdowns after they load (wait a moment)
+                        setTimeout(() => {
+                            if (job.shipping_line_id) document.getElementById('shippingLine').value = job.shipping_line_id;
+                            if (job.container_type_id) document.getElementById('containerType').value = job.container_type_id;
+                        }, 1000);
+                        showToast(`Job #${job.booking_ref} loaded. Fill the inspection form.`, 'success');
+
+                        // Mark as in_progress
+                        try {
+                            await apiRequest(`/api/jobs/${jobId}/start`, { method: 'PUT' });
+                        } catch (e) { /* may already be in_progress */ }
+                    }
+                }
+            } catch (e) {
+                console.warn('Could not load job data:', e);
+            }
+        }
+
+        // Load reference data
+        async function loadReferenceData() {
+            try {
+                const [types, lines, yards] = await Promise.all([
+                    apiRequest('/api/reference/container-types'),
+                    apiRequest('/api/reference/shipping-lines'),
+                    apiRequest('/api/reference/yards')
+                ]);
+
+                if (types.success) {
+                    const typeSelect = document.getElementById('containerType');
+                    types.containerTypes.forEach(t => {
+                        typeSelect.innerHTML += `<option value="${t.id}">${t.code} - ${t.name}</option>`;
+                    });
+                }
+
+                if (lines.success) {
+                    const lineSelect = document.getElementById('shippingLine');
+                    lines.shippingLines.forEach(l => {
+                        lineSelect.innerHTML += `<option value="${l.id}">${l.name}</option>`;
+                    });
+                }
+
+                if (yards.success) {
+                    const yardSelect = document.getElementById('yard');
+                    yards.yards.forEach(y => {
+                        yardSelect.innerHTML += `<option value="${y.id}">${y.name}</option>`;
+                    });
+                }
+            } catch (error) {
+                showToast('Failed to load reference data', 'error');
+            }
+        }
+
+        // GPS
+        async function getGPSLocation() {
+            try {
+                gpsLocation = await getCurrentPosition();
+                showToast('GPS location captured', 'success');
+            } catch (e) {
+                console.warn('GPS not available');
+            }
+        }
+
+        // Camera functions
+        async function capturePhoto(location) {
+            currentLocation = location;
+            document.getElementById('cameraModal').classList.add('active');
+            await startCamera();
+        }
+
+        async function startCamera() {
+            try {
+                if (cameraStream) {
+                    cameraStream.getTracks().forEach(t => t.stop());
+                }
+                cameraStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: useFrontCamera ? 'user' : 'environment' }
+                });
+                document.getElementById('cameraPreview').srcObject = cameraStream;
+            } catch (e) {
+                showToast('Camera access denied', 'error');
+                closeCameraModal();
+            }
+        }
+
+        function switchCamera() {
+            useFrontCamera = !useFrontCamera;
+            startCamera();
+        }
+
+        function takePhoto() {
+            const video = document.getElementById('cameraPreview');
+            const canvas = document.getElementById('photoCanvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0);
+
+            const imageData = canvas.toDataURL('image/jpeg', 0.7);
+            capturedPhotos[currentLocation] = {
+                data: imageData,
+                timestamp: new Date().toISOString(),
+                latitude: gpsLocation?.latitude,
+                longitude: gpsLocation?.longitude
+            };
+
+            // Update camera button style
+            const btn = document.querySelector(`[data-location="${currentLocation}"] .camera-btn`);
+            if (btn) {
+                btn.classList.add('has-photo');
+            }
+
+            showToast('Photo captured!', 'success');
+            closeCameraModal();
+        }
+
+        function closeCameraModal() {
+            document.getElementById('cameraModal').classList.remove('active');
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(t => t.stop());
+                cameraStream = null;
+            }
+        }
+
+        // QR Scanner
+        function scanQR() {
+            document.getElementById('qrModal').classList.add('active');
+            if (!html5QrCode) {
+                html5QrCode = new Html5Qrcode('qrReader');
+            }
+            html5QrCode.start(
+                { facingMode: 'environment' },
+                { fps: 10, qrbox: { width: 250, height: 250 } },
+                (code) => {
+                    document.getElementById('containerNumber').value = code.toUpperCase();
+                    closeQRModal();
+                    showToast('Container scanned!', 'success');
+                },
+                () => { }
+            ).catch(e => console.warn('QR start failed:', e));
+        }
+
+        function closeQRModal() {
+            document.getElementById('qrModal').classList.remove('active');
+            if (html5QrCode) {
+                html5QrCode.stop().catch(() => { });
+            }
+        }
+
+        // Form submission
+        document.getElementById('inspectionForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            showLoading();
+
+            try {
+                // Collect damages from questions
+                const damages = [];
+
+                // 1. Handle dual questions (Internal / External)
+                document.querySelectorAll('.inspection-question-dual').forEach((q) => {
+                    const loc = q.getAttribute('data-location');
+                    const title = q.querySelector('.question-title').textContent.trim();
+
+                    // Internal check
+                    const radioInt = q.querySelector(`input[name="q_${loc}_int"]:checked`);
+                    if (radioInt && radioInt.value === 'not_satisfied') {
+                        damages.push({
+                            location_id: 1, // Default/Placeholder
+                            damage_type_id: 1, // Default/Placeholder
+                            severity: 'minor',
+                            remarks: `${title} (Internal)`
+                        });
+                    }
+
+                    // External check
+                    const radioExt = q.querySelector(`input[name="q_${loc}_ext"]:checked`);
+                    if (radioExt && radioExt.value === 'not_satisfied') {
+                        damages.push({
+                            location_id: 1,
+                            damage_type_id: 1,
+                            severity: 'minor',
+                            remarks: `${title} (External)`
+                        });
+                    }
+                });
+
+                // 2. Handle single questions (Light Test, etc.)
+                document.querySelectorAll('.inspection-question').forEach((q) => {
+                    const loc = q.getAttribute('data-location');
+                    const radio = q.querySelector(`input[name="q_${loc}"]:checked`);
+                    if (radio && radio.value === 'not_satisfied') {
+                        damages.push({
+                            location_id: 1,
+                            damage_type_id: 1,
+                            severity: 'minor',
+                            remarks: q.querySelector('.question-title').textContent.trim()
+                        });
+                    }
+                });
+
+                const inspectionData = {
+                    container_number: document.getElementById('containerNumber').value,
+                    booking_ref_number: document.getElementById('bookingRefNumber').value || null,
+                    client_name: document.getElementById('clientName').value || null,
+                    container_type_id: parseInt(document.getElementById('containerType').value),
+                    shipping_line_id: parseInt(document.getElementById('shippingLine').value),
+                    yard_id: parseInt(document.getElementById('yard').value) || null,
+                    classification: document.getElementById('classification').value || null,
+                    csc_due: document.getElementById('cscDue').value || null,
+                    tare_payload: document.getElementById('tarePayload').value || null,
+                    mfg_year: document.getElementById('mfgYear').value || null,
+                    survey_date_time: document.getElementById('surveyDateTime').value || null,
+                    stack_type: document.getElementById('stackType').value || null,
+                    latitude: gpsLocation?.latitude,
+                    longitude: gpsLocation?.longitude,
+                    remarks: document.getElementById('remarks').value,
+                    status: 'pending'
+                };
+
+                // Check if online
+                if (!isOnline()) {
+                    // Save offline
+                    const photos = Object.values(capturedPhotos);
+                    await saveInspectionOffline(inspectionData, damages, photos);
+                    showToast('Saved offline! Will sync when online.', 'warning');
+                    setTimeout(() => window.location.href = '/dashboard', 1500);
+                    return;
+                }
+
+                // Create inspection
+                const response = await apiRequest('/api/inspections', {
+                    method: 'POST',
+                    body: JSON.stringify(inspectionData)
+                });
+
+                if (response.success) {
+                    const inspId = response.inspectionId;
+
+                    // Add damages
+                    for (const damage of damages) {
+                        await apiRequest(`/api/damages/${inspId}`, {
+                            method: 'POST',
+                            body: JSON.stringify(damage)
+                        });
+                    }
+
+                    // Upload photos
+                    for (const photo of Object.values(capturedPhotos)) {
+                        await apiRequest(`/api/photos/upload-base64/${inspId}`, {
+                            method: 'POST',
+                            body: JSON.stringify({
+                                image_data: photo.data,
+                                latitude: photo.latitude,
+                                longitude: photo.longitude,
+                                captured_at: photo.timestamp
+                            })
+                        });
+                    }
+
+                    showToast('Inspection submitted!', 'success');
+
+                    // Auto-complete the job if linked
+                    if (window._currentJobId) {
+                        try {
+                            await apiRequest(`/api/jobs/${window._currentJobId}/complete`, { method: 'PUT' });
+                            showToast('Job marked as completed!', 'success');
+                        } catch (e) { console.warn('Job complete failed:', e); }
+                    }
+
+                    setTimeout(() => window.location.href = '/dashboard', 1500);
+                } else {
+                    showToast(response.message || 'Submission failed', 'error');
+                }
+            } catch (error) {
+                showToast('Error: ' + error.message, 'error');
+            } finally {
+                hideLoading();
+            }
+        });
+    </script>
+</body>
+
+</html>

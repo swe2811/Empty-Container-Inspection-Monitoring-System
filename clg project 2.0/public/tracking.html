@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Surveyor Tracking">
+    <title>Tracking | Container Inspection</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css">
+    <!-- Leaflet CSS for Maps -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        #map {
+            height: 400px;
+            border-radius: var(--radius-lg);
+            z-index: 1;
+        }
+
+        .leaflet-popup-content {
+            font-family: var(--font-family);
+        }
+
+        .surveyor-marker {
+            background: var(--primary-color);
+            border: 3px solid white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        .location-list {
+            max-height: 200px;
+            overflow-y: auto;
+            margin-top: var(--spacing-md);
+        }
+
+        .location-item {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-sm);
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .location-item:last-child {
+            border-bottom: none;
+        }
+
+        .location-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--primary-color);
+        }
+
+        .location-dot.start {
+            background: var(--success-color);
+        }
+
+        .location-dot.end {
+            background: var(--danger-color);
+        }
+    </style>
+</head>
+
+<body>
+    <div id="loadingOverlay" class="loading-overlay d-none">
+        <div class="spinner"></div>
+    </div>
+    <div id="toastContainer" class="toast-container"></div>
+
+    <div class="app-container">
+        <!-- Sidebar Overlay -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <path d="M12 2L2 7l10 5 10-5-10-5z" />
+                        <path d="M2 17l10 5 10-5" />
+                        <path d="M2 12l10 5 10-5" />
+                    </svg>
+                    ocean
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="/dashboard" class="nav-item">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="7" />
+                        <rect x="14" y="3" width="7" height="7" />
+                        <rect x="14" y="14" width="7" height="7" />
+                        <rect x="3" y="14" width="7" height="7" />
+                    </svg>
+                    Dashboard
+                </a>
+                <a href="/jobs" class="nav-item" id="navJobs">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+                        <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
+                        <line x1="9" y1="12" x2="15" y2="12" />
+                        <line x1="9" y1="16" x2="15" y2="16" />
+                    </svg>
+                    Assign Job
+                </a>
+                <a href="/tracking" class="nav-item active" id="navTracking">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10" />
+                        <polyline points="12 6 12 12 16 14" />
+                    </svg>
+                    Tracking
+                </a>
+                <a href="/inspection" class="nav-item" id="navForm" style="display:none;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                        <polyline points="14 2 14 8 20 8" />
+                        <line x1="16" y1="13" x2="8" y2="13" />
+                        <line x1="16" y1="17" x2="8" y2="17" />
+                        <polyline points="10 9 9 9 8 9" />
+                    </svg>
+                    Form
+                </a>
+                <a href="/reports" class="nav-item" id="navCalendar">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                        <line x1="16" y1="2" x2="16" y2="6" />
+                        <line x1="8" y1="2" x2="8" y2="6" />
+                        <line x1="3" y1="10" x2="21" y2="10" />
+                    </svg>
+                    Calendar
+                </a>
+                <a href="#" class="nav-item" onclick="logout()">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                        <polyline points="16 17 21 12 16 7" />
+                        <line x1="21" y1="12" x2="9" y2="12" />
+                    </svg>
+                    Log Out
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <button class="menu-toggle" id="menuToggle">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
+                            <line x1="3" y1="12" x2="21" y2="12" />
+                            <line x1="3" y1="6" x2="21" y2="6" />
+                            <line x1="3" y1="18" x2="21" y2="18" />
+                        </svg>
+                    </button>
+                    <span class="header-title">Tracking</span>
+                </div>
+                <div class="header-right">
+                    <svg class="header-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8" />
+                        <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                    </svg>
+                    <div class="user-avatar" id="userAvatar"></div>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <div class="page-content">
+                <!-- Breadcrumb -->
+                <div class="breadcrumb">
+                    <a href="/dashboard">Home</a> / Tracking
+                </div>
+
+                <!-- Surveyor Tracking Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Surveyor Tracking Page</h3>
+                    </div>
+                    <div class="card-body">
+                        <label class="form-label">Select Surveyor:</label>
+                        <select class="form-control form-select mb-md" id="surveyorSelect">
+                            <option value="">Choose surveyor...</option>
+                        </select>
+
+                        <button class="btn btn-primary" onclick="getLocation()">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                                <circle cx="12" cy="10" r="3" />
+                            </svg>
+                            Get Location
+                        </button>
+
+                        <!-- Map Container -->
+                        <div id="map" class="mt-md"></div>
+
+                        <!-- Location History -->
+                        <div id="locationHistory" class="location-list d-none">
+                            <h4 class="mt-md mb-sm">Location History</h4>
+                            <div id="locationItems"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Status Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Today's Activity</h3>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Surveyor</th>
+                                    <th>Last Location</th>
+                                    <th>Status</th>
+                                    <th>Inspections</th>
+                                </tr>
+                            </thead>
+                            <tbody id="activityTable">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="/js/app.js"></script>
+    <script>
+        if (!requireAuth()) throw new Error('Not authenticated');
+
+        let map = null;
+        let markers = [];
+        let polyline = null;
+        let surveyors = [];
+
+        // Sidebar toggle
+        document.getElementById('menuToggle').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.toggle('active');
+            document.getElementById('sidebarOverlay').classList.toggle('active');
+        });
+
+        // Role-based sidebar
+        (function () {
+            const u = getUser();
+            if (u.role === 'inspector' || u.role === 'office_support') {
+                document.getElementById('navJobs').style.display = 'none';
+                document.getElementById('navTracking').style.display = 'none';
+            }
+            if (u.role === 'inspector') {
+                document.getElementById('navForm').style.display = 'flex';
+                document.getElementById('navCalendar').style.display = 'none';
+            }
+        })();
+
+        document.getElementById('sidebarOverlay').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.remove('active');
+            document.getElementById('sidebarOverlay').classList.remove('active');
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            initMap();
+            loadSurveyors();
+            loadTodayActivity();
+        });
+
+        // Initialize Leaflet map
+        function initMap() {
+            // Default to Chennai, India
+            map = L.map('map').setView([13.0827, 80.2707], 12);
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; OpenStreetMap contributors'
+            }).addTo(map);
+        }
+
+        // Load surveyors
+        async function loadSurveyors() {
+            try {
+                const data = await apiRequest('/api/auth/users');
+                if (data.success) {
+                    surveyors = data.users.filter(u => u.role === 'inspector');
+                    const select = document.getElementById('surveyorSelect');
+                    surveyors.forEach(s => {
+                        select.innerHTML += `<option value="${s.id}">${s.full_name}</option>`;
+                    });
+                }
+            } catch (e) {
+                console.error('Failed to load surveyors');
+            }
+        }
+
+        // Get surveyor location
+        async function getLocation() {
+            const surveyorId = document.getElementById('surveyorSelect').value;
+            if (!surveyorId) {
+                showToast('Please select a surveyor', 'warning');
+                return;
+            }
+
+            showLoading();
+
+            try {
+                // Fetch inspections to get location data
+                const data = await apiRequest(`/api/inspections?inspector_id=${surveyorId}`);
+
+                if (data.success && data.inspections.length > 0) {
+                    // Clear existing markers
+                    markers.forEach(m => map.removeLayer(m));
+                    markers = [];
+                    if (polyline) map.removeLayer(polyline);
+
+                    const locations = [];
+                    const locationItems = [];
+
+                    // Get inspections with GPS data
+                    data.inspections.forEach((insp, index) => {
+                        if (insp.latitude && insp.longitude) {
+                            locations.push([insp.latitude, insp.longitude]);
+
+                            // Create marker
+                            const markerIcon = L.divIcon({
+                                className: 'custom-marker',
+                                html: `<div style="background: ${index === 0 ? '#22c55e' : index === data.inspections.length - 1 ? '#ef4444' : '#5754d4'}; width: 24px; height: 24px; border-radius: 50%; border: 3px solid white; box-shadow: 0 2px 5px rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center; color: white; font-size: 10px; font-weight: bold;">${index + 1}</div>`,
+                                iconSize: [24, 24],
+                                iconAnchor: [12, 12]
+                            });
+
+                            const marker = L.marker([insp.latitude, insp.longitude], { icon: markerIcon })
+                                .addTo(map)
+                                .bindPopup(`
+                                    <strong>${insp.container_number}</strong><br>
+                                    ${formatDate(insp.inspection_date)}<br>
+                                    Status: ${insp.status}
+                                `);
+                            markers.push(marker);
+
+                            locationItems.push({
+                                container: insp.container_number,
+                                time: formatDate(insp.inspection_date),
+                                lat: insp.latitude,
+                                lng: insp.longitude,
+                                isStart: index === 0,
+                                isEnd: index === data.inspections.length - 1
+                            });
+                        }
+                    });
+
+                    if (locations.length > 0) {
+                        // Draw path
+                        if (locations.length > 1) {
+                            polyline = L.polyline(locations, {
+                                color: '#5754d4',
+                                weight: 3,
+                                opacity: 0.7,
+                                dashArray: '10, 10'
+                            }).addTo(map);
+                        }
+
+                        // Fit bounds
+                        const group = L.featureGroup(markers);
+                        map.fitBounds(group.getBounds().pad(0.2));
+
+                        // Show location history
+                        document.getElementById('locationHistory').classList.remove('d-none');
+                        document.getElementById('locationItems').innerHTML = locationItems.map(loc => `
+                            <div class="location-item">
+                                <div class="location-dot ${loc.isStart ? 'start' : ''} ${loc.isEnd ? 'end' : ''}"></div>
+                                <div>
+                                    <strong>${loc.container}</strong>
+                                    <div class="text-muted text-sm">${loc.time}</div>
+                                </div>
+                            </div>
+                        `).join('');
+
+                        showToast(`Found ${locations.length} locations`, 'success');
+                    } else {
+                        showToast('No GPS data available for this surveyor', 'warning');
+                    }
+                } else {
+                    showToast('No inspections found for this surveyor', 'info');
+                }
+            } catch (error) {
+                showToast('Failed to load location data', 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // Load today's activity
+        async function loadTodayActivity() {
+            try {
+                const today = new Date().toISOString().split('T')[0];
+                const data = await apiRequest('/api/reports/stats');
+
+                if (data.success && data.stats.inspectorStats) {
+                    const tbody = document.getElementById('activityTable');
+
+                    if (data.stats.inspectorStats.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted">No activity today</td></tr>';
+                        return;
+                    }
+
+                    tbody.innerHTML = data.stats.inspectorStats.map(s => `
+                        <tr>
+                            <td>${s.full_name}</td>
+                            <td>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--success-color); vertical-align: middle;">
+                                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                                    <circle cx="12" cy="10" r="3"/>
+                                </svg>
+                                Active
+                            </td>
+                            <td><span class="badge badge-success">Online</span></td>
+                            <td>${s.total_inspections}</td>
+                        </tr>
+                    `).join('');
+                }
+            } catch (e) {
+                console.error('Failed to load activity');
+            }
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Reports & Calendar">
+    <title>Reports | Container Inspection</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+
+<body>
+    <div id="loadingOverlay" class="loading-overlay d-none">
+        <div class="spinner"></div>
+    </div>
+    <div id="toastContainer" class="toast-container"></div>
+
+    <div class="app-container">
+        <!-- Sidebar Overlay -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <path d="M12 2L2 7l10 5 10-5-10-5z" />
+                        <path d="M2 17l10 5 10-5" />
+                        <path d="M2 12l10 5 10-5" />
+                    </svg>
+                    ocean
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="/dashboard" class="nav-item">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="7" />
+                        <rect x="14" y="3" width="7" height="7" />
+                        <rect x="14" y="14" width="7" height="7" />
+                        <rect x="3" y="14" width="7" height="7" />
+                    </svg>
+                    Dashboard
+                </a>
+                <a href="/jobs" class="nav-item" id="navJobs">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+                        <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
+                        <line x1="9" y1="12" x2="15" y2="12" />
+                        <line x1="9" y1="16" x2="15" y2="16" />
+                    </svg>
+                    Assign Job
+                </a>
+                <a href="/tracking" class="nav-item" id="navTracking">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10" />
+                        <polyline points="12 6 12 12 16 14" />
+                    </svg>
+                    Tracking
+                </a>
+                <a href="/inspection" class="nav-item" id="navForm" style="display:none;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                        <polyline points="14 2 14 8 20 8" />
+                        <line x1="16" y1="13" x2="8" y2="13" />
+                        <line x1="16" y1="17" x2="8" y2="17" />
+                        <polyline points="10 9 9 9 8 9" />
+                    </svg>
+                    Form
+                </a>
+                <a href="/reports" class="nav-item active" id="navCalendar">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                        <line x1="16" y1="2" x2="16" y2="6" />
+                        <line x1="8" y1="2" x2="8" y2="6" />
+                        <line x1="3" y1="10" x2="21" y2="10" />
+                    </svg>
+                    Calendar
+                </a>
+                <a href="#" class="nav-item" onclick="logout()">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                        <polyline points="16 17 21 12 16 7" />
+                        <line x1="21" y1="12" x2="9" y2="12" />
+                    </svg>
+                    Log Out
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <button class="menu-toggle" id="menuToggle">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
+                            <line x1="3" y1="12" x2="21" y2="12" />
+                            <line x1="3" y1="6" x2="21" y2="6" />
+                            <line x1="3" y1="18" x2="21" y2="18" />
+                        </svg>
+                    </button>
+                    <span class="header-title">Calendar</span>
+                </div>
+                <div class="header-right">
+                    <svg class="header-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8" />
+                        <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                    </svg>
+                    <div class="user-avatar" id="userAvatar"></div>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <div class="page-content">
+                <!-- Breadcrumb -->
+                <div class="breadcrumb">
+                    <a href="/dashboard">Home</a> / Calendar
+                </div>
+
+                <!-- Surveyor Report Calendar -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Surveyor Report Calendar</h3>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-secondary mb-md">Select a Previous Date:</p>
+
+                        <!-- Calendar Header -->
+                        <div class="calendar-header">
+                            <button class="calendar-nav" onclick="prevMonth()">‹</button>
+                            <select class="form-control" id="calMonth" style="width: auto;">
+                                <option value="0">January</option>
+                                <option value="1">February</option>
+                                <option value="2">March</option>
+                                <option value="3">April</option>
+                                <option value="4">May</option>
+                                <option value="5">June</option>
+                                <option value="6">July</option>
+                                <option value="7">August</option>
+                                <option value="8">September</option>
+                                <option value="9">October</option>
+                                <option value="10">November</option>
+                                <option value="11">December</option>
+                            </select>
+                            <select class="form-control" id="calYear" style="width: auto;"></select>
+                            <button class="calendar-nav" onclick="nextMonth()">›</button>
+                        </div>
+
+                        <!-- Calendar Grid -->
+                        <div class="calendar-grid" id="calendarGrid">
+                            <div class="calendar-day-header">Sun</div>
+                            <div class="calendar-day-header">Mon</div>
+                            <div class="calendar-day-header">Tue</div>
+                            <div class="calendar-day-header">Wed</div>
+                            <div class="calendar-day-header">Thu</div>
+                            <div class="calendar-day-header">Fri</div>
+                            <div class="calendar-day-header">Sat</div>
+                        </div>
+
+                        <!-- Selected Date -->
+                        <p class="mt-md text-secondary">Selected Date: <strong id="selectedDate">-</strong></p>
+
+                        <!-- Surveyor Stats Table -->
+                        <div class="table-container mt-md">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Surveyor</th>
+                                        <th>Total Containers Surveyed</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="surveyorTable">
+                                    <tr>
+                                        <td colspan="2" class="text-center text-muted">Select a date</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Download CSV -->
+                        <button class="btn btn-outline mt-md" onclick="downloadCSV()">
+                            Download as CSV
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tracking Section (Surveyor Tracking) -->
+                <div class="card admin-only">
+                    <div class="card-header">
+                        <h3 class="card-title">Surveyor Tracking Page</h3>
+                    </div>
+                    <div class="card-body">
+                        <label class="form-label">Select Surveyor:</label>
+                        <select class="form-control form-select mb-md" id="trackSurveyor">
+                            <option value="">Choose surveyor...</option>
+                        </select>
+
+                        <button class="btn btn-primary" onclick="getLocation()">Get Location</button>
+
+                        <div id="mapContainer" class="mt-md"
+                            style="height: 300px; background: #e5e7eb; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                            <span class="text-muted">Select a surveyor to view location</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Excel Export -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Export Reports</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex gap-md flex-wrap">
+                            <div class="form-group" style="flex: 1; min-width: 120px;">
+                                <label class="form-label">From Date</label>
+                                <input type="date" class="form-control" id="fromDate">
+                            </div>
+                            <div class="form-group" style="flex: 1; min-width: 120px;">
+                                <label class="form-label">To Date</label>
+                                <input type="date" class="form-control" id="toDate">
+                            </div>
+                        </div>
+                        <div class="d-flex gap-sm flex-wrap">
+                            <button class="btn btn-primary" onclick="exportExcel()">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                    <polyline points="7 10 12 15 17 10" />
+                                    <line x1="12" y1="15" x2="12" y2="3" />
+                                </svg>
+                                Download Excel
+                            </button>
+                            <button class="btn btn-secondary" onclick="exportPDF()">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                    <polyline points="14 2 14 8 20 8" />
+                                </svg>
+                                Download PDF
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Audit Log (Admin only) -->
+                <div class="card admin-only">
+                    <div class="card-header">
+                        <h3 class="card-title">Audit Log</h3>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Action</th>
+                                    <th>Details</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody id="auditTable">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Survey Details Modal -->
+    <div id="surveyModal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Survey Details</h3>
+                <button class="modal-close" onclick="closeModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Client Name</th>
+                                <th>Survey Type</th>
+                                <th>Total Containers</th>
+                            </tr>
+                        </thead>
+                        <tbody id="surveyDetailsTable">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/app.js"></script>
+    <script>
+        if (!requireAuth()) throw new Error('Not authenticated');
+
+        let currentDate = new Date();
+        let surveyorData = [];
+
+        // Sidebar toggle
+        document.getElementById('menuToggle').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.toggle('active');
+            document.getElementById('sidebarOverlay').classList.toggle('active');
+        });
+
+        // Role-based sidebar
+        (function () {
+            const u = getUser();
+            if (u.role === 'inspector' || u.role === 'office_support') {
+                document.getElementById('navJobs').style.display = 'none';
+                document.getElementById('navTracking').style.display = 'none';
+            }
+            if (u.role === 'inspector') {
+                document.getElementById('navForm').style.display = 'flex';
+                document.getElementById('navCalendar').style.display = 'none';
+            }
+        })();
+
+        document.getElementById('sidebarOverlay').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.remove('active');
+            document.getElementById('sidebarOverlay').classList.remove('active');
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            initCalendar();
+            loadSurveyors();
+            loadAuditLog();
+
+            const user = getUser();
+            if (user.role !== 'admin') {
+                document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'none');
+            }
+        });
+
+        // Calendar functions
+        function initCalendar() {
+            // Populate year dropdown
+            const yearSelect = document.getElementById('calYear');
+            const currentYear = new Date().getFullYear();
+            for (let y = currentYear - 5; y <= currentYear + 1; y++) {
+                yearSelect.innerHTML += `<option value="${y}" ${y === currentYear ? 'selected' : ''}>${y}</option>`;
+            }
+
+            document.getElementById('calMonth').value = currentDate.getMonth();
+            document.getElementById('calYear').value = currentDate.getFullYear();
+
+            document.getElementById('calMonth').addEventListener('change', renderCalendar);
+            document.getElementById('calYear').addEventListener('change', renderCalendar);
+
+            renderCalendar();
+        }
+
+        function renderCalendar() {
+            const month = parseInt(document.getElementById('calMonth').value);
+            const year = parseInt(document.getElementById('calYear').value);
+
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+            let html = `
+                <div class="calendar-day-header">Sun</div>
+                <div class="calendar-day-header">Mon</div>
+                <div class="calendar-day-header">Tue</div>
+                <div class="calendar-day-header">Wed</div>
+                <div class="calendar-day-header">Thu</div>
+                <div class="calendar-day-header">Fri</div>
+                <div class="calendar-day-header">Sat</div>
+            `;
+
+            // Empty cells before first day
+            for (let i = 0; i < firstDay; i++) {
+                html += `<div class="calendar-day"></div>`;
+            }
+
+            // Days of month
+            for (let d = 1; d <= daysInMonth; d++) {
+                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                html += `<div class="calendar-day" onclick="selectDate('${dateStr}')">${d}</div>`;
+            }
+
+            document.getElementById('calendarGrid').innerHTML = html;
+        }
+
+        function prevMonth() {
+            let month = parseInt(document.getElementById('calMonth').value);
+            let year = parseInt(document.getElementById('calYear').value);
+
+            if (month === 0) {
+                month = 11;
+                year--;
+            } else {
+                month--;
+            }
+
+            document.getElementById('calMonth').value = month;
+            document.getElementById('calYear').value = year;
+            renderCalendar();
+        }
+
+        function nextMonth() {
+            let month = parseInt(document.getElementById('calMonth').value);
+            let year = parseInt(document.getElementById('calYear').value);
+
+            if (month === 11) {
+                month = 0;
+                year++;
+            } else {
+                month++;
+            }
+
+            document.getElementById('calMonth').value = month;
+            document.getElementById('calYear').value = year;
+            renderCalendar();
+        }
+
+        async function selectDate(dateStr) {
+            // Highlight selected day
+            document.querySelectorAll('.calendar-day').forEach(el => el.classList.remove('selected'));
+            event.target.classList.add('selected');
+
+            document.getElementById('selectedDate').textContent = dateStr;
+
+            // Load surveyor data for this date
+            try {
+                const data = await apiRequest(`/api/reports/stats?date=${dateStr}`);
+                if (data.success && data.stats.inspectorStats) {
+                    surveyorData = data.stats.inspectorStats;
+                    renderSurveyorTable();
+                }
+            } catch (e) {
+                console.error('Failed to load data:', e);
+            }
+        }
+
+        function renderSurveyorTable() {
+            const tbody = document.getElementById('surveyorTable');
+            if (surveyorData.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="2" class="text-center text-muted">No data for this date</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = surveyorData.map(s => `
+                <tr>
+                    <td>${s.full_name}</td>
+                    <td><a href="#" onclick="viewSurveyorDetails('${s.full_name}')">${s.total_inspections}</a></td>
+                </tr>
+            `).join('');
+        }
+
+        function viewSurveyorDetails(name) {
+            // Show modal with details
+            document.getElementById('surveyDetailsTable').innerHTML = `
+                <tr><td>${name}</td><td>Inspection</td><td>-</td></tr>
+            `;
+            document.getElementById('surveyModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('surveyModal').classList.remove('active');
+        }
+
+        // Load surveyors for tracking
+        async function loadSurveyors() {
+            try {
+                const data = await apiRequest('/api/auth/users');
+                if (data.success) {
+                    const select = document.getElementById('trackSurveyor');
+                    data.users.filter(u => u.role === 'inspector').forEach(u => {
+                        select.innerHTML += `<option value="${u.id}">${u.full_name}</option>`;
+                    });
+                }
+            } catch (e) {
+                console.error('Failed to load surveyors');
+            }
+        }
+
+        function getLocation() {
+            const surveyorId = document.getElementById('trackSurveyor').value;
+            if (!surveyorId) {
+                showToast('Please select a surveyor', 'warning');
+                return;
+            }
+
+            // Mock location display
+            document.getElementById('mapContainer').innerHTML = `
+                <div style="text-align: center;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--primary-color);">
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                        <circle cx="12" cy="10" r="3"/>
+                    </svg>
+                    <p class="mt-sm">Location tracking active</p>
+                    <p class="text-muted text-sm">GPS data would display here</p>
+                </div>
+            `;
+        }
+
+        // Load audit log
+        async function loadAuditLog() {
+            try {
+                const data = await apiRequest('/api/reports/audit-log?limit=10');
+                if (data.success) {
+                    const tbody = document.getElementById('auditTable');
+                    if (data.logs.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted">No audit logs</td></tr>';
+                        return;
+                    }
+                    tbody.innerHTML = data.logs.map(log => `
+                        <tr>
+                            <td>${log.full_name || 'System'}</td>
+                            <td>${log.action}</td>
+                            <td class="text-muted">${log.details || '-'}</td>
+                            <td>${formatDate(log.created_at)}</td>
+                        </tr>
+                    `).join('');
+                }
+            } catch (e) {
+                console.error('Failed to load audit log');
+            }
+        }
+
+        // Export functions
+        async function exportExcel() {
+            showLoading();
+            try {
+                const from = document.getElementById('fromDate').value;
+                const to = document.getElementById('toDate').value;
+
+                let url = '/api/reports/excel?';
+                if (from) url += `from_date=${from}&`;
+                if (to) url += `to_date=${to}`;
+
+                window.open(url, '_blank');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function exportPDF() {
+            showToast('PDF export - select inspection from dashboard to generate EIR', 'info');
+        }
+
+        function downloadCSV() {
+            if (surveyorData.length === 0) {
+                showToast('No data to download', 'warning');
+                return;
+            }
+
+            let csv = 'Surveyor Name,Total Containers Surveyed\n';
+            surveyorData.forEach(s => {
+                csv += `${s.full_name},${s.total_inspections}\n`;
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `surveyor-report-${document.getElementById('selectedDate').textContent || 'all'}.csv`;
+            a.click();
+        }
+    </script>
+</body>
+
+</html>
